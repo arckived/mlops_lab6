@@ -1,0 +1,200 @@
+[
+  {
+    "scenario": "defended",
+    "fault": "source_outage",
+    "outcome": "caught",
+    "caught_by": "Retries with exponential backoff",
+    "seconds_to_handle": 14.838031768798828,
+    "crashed": false,
+    "bad_data_accepted": false,
+    "next_day_crashed": false,
+    "bad_model_after": false
+  },
+  {
+    "scenario": "undefended",
+    "fault": "source_outage",
+    "outcome": "pipeline crashed",
+    "caught_by": "",
+    "seconds_to_handle": null,
+    "crashed": true,
+    "bad_data_accepted": false,
+    "next_day_crashed": false,
+    "bad_model_after": false
+  },
+  {
+    "scenario": "defended",
+    "fault": "late_arrival",
+    "outcome": "caught",
+    "caught_by": "Sensor waits for the file",
+    "seconds_to_handle": 20.34844470024109,
+    "crashed": false,
+    "bad_data_accepted": false,
+    "next_day_crashed": false,
+    "bad_model_after": false
+  },
+  {
+    "scenario": "undefended",
+    "fault": "late_arrival",
+    "outcome": "pipeline crashed",
+    "caught_by": "",
+    "seconds_to_handle": null,
+    "crashed": true,
+    "bad_data_accepted": false,
+    "next_day_crashed": false,
+    "bad_model_after": false
+  },
+  {
+    "scenario": "defended",
+    "fault": "missing_batch",
+    "outcome": "caught",
+    "caught_by": "Sensor timeout, day skipped, champion keeps serving",
+    "seconds_to_handle": 45.91596531867981,
+    "crashed": false,
+    "bad_data_accepted": false,
+    "next_day_crashed": false,
+    "bad_model_after": false
+  },
+  {
+    "scenario": "undefended",
+    "fault": "missing_batch",
+    "outcome": "pipeline crashed",
+    "caught_by": "",
+    "seconds_to_handle": null,
+    "crashed": true,
+    "bad_data_accepted": false,
+    "next_day_crashed": false,
+    "bad_model_after": false
+  },
+  {
+    "scenario": "defended",
+    "fault": "schema_change",
+    "outcome": "caught",
+    "caught_by": "Schema check, batch quarantined",
+    "seconds_to_handle": 1.6061458587646484,
+    "crashed": false,
+    "bad_data_accepted": false,
+    "next_day_crashed": false,
+    "bad_model_after": false
+  },
+  {
+    "scenario": "undefended",
+    "fault": "schema_change",
+    "outcome": "pipeline crashed",
+    "caught_by": "",
+    "seconds_to_handle": null,
+    "crashed": true,
+    "bad_data_accepted": true,
+    "next_day_crashed": false,
+    "bad_model_after": false
+  },
+  {
+    "scenario": "defended",
+    "fault": "corrupted_values",
+    "outcome": "caught",
+    "caught_by": "Range and null checks, batch quarantined",
+    "seconds_to_handle": 1.8155179023742676,
+    "crashed": false,
+    "bad_data_accepted": false,
+    "next_day_crashed": false,
+    "bad_model_after": false
+  },
+  {
+    "scenario": "undefended",
+    "fault": "corrupted_values",
+    "outcome": "missed",
+    "caught_by": "",
+    "seconds_to_handle": null,
+    "crashed": false,
+    "bad_data_accepted": true,
+    "next_day_crashed": true,
+    "bad_model_after": false
+  },
+  {
+    "scenario": "defended",
+    "fault": "stuck_sensor",
+    "outcome": "caught",
+    "caught_by": "Frozen-sensor check, batch quarantined",
+    "seconds_to_handle": 2.2216997146606445,
+    "crashed": false,
+    "bad_data_accepted": false,
+    "next_day_crashed": false,
+    "bad_model_after": false
+  },
+  {
+    "scenario": "undefended",
+    "fault": "stuck_sensor",
+    "outcome": "missed",
+    "caught_by": "",
+    "seconds_to_handle": null,
+    "crashed": false,
+    "bad_data_accepted": true,
+    "next_day_crashed": false,
+    "bad_model_after": false
+  },
+  {
+    "scenario": "defended",
+    "fault": "label_shift",
+    "outcome": "caught",
+    "caught_by": "Label sanity check against the champion, batch quarantined",
+    "seconds_to_handle": 1.6073482036590576,
+    "crashed": false,
+    "bad_data_accepted": false,
+    "next_day_crashed": false,
+    "bad_model_after": false
+  },
+  {
+    "scenario": "undefended",
+    "fault": "label_shift",
+    "outcome": "missed",
+    "caught_by": "",
+    "seconds_to_handle": null,
+    "crashed": false,
+    "bad_data_accepted": true,
+    "next_day_crashed": false,
+    "bad_model_after": false
+  },
+  {
+    "scenario": "defended",
+    "fault": "training_bug",
+    "outcome": "caught",
+    "caught_by": "Promotion gate rejects the challenger",
+    "seconds_to_handle": 11.221514225006104,
+    "crashed": false,
+    "bad_data_accepted": false,
+    "next_day_crashed": false,
+    "bad_model_after": false
+  },
+  {
+    "scenario": "undefended",
+    "fault": "training_bug",
+    "outcome": "missed",
+    "caught_by": "",
+    "seconds_to_handle": null,
+    "crashed": false,
+    "bad_data_accepted": false,
+    "next_day_crashed": false,
+    "bad_model_after": true
+  },
+  {
+    "scenario": "defended",
+    "fault": "bad_deploy",
+    "outcome": "caught",
+    "caught_by": "Live monitoring compares with the last good model and rolls back",
+    "seconds_to_handle": 3.9899768829345703,
+    "crashed": false,
+    "bad_data_accepted": false,
+    "next_day_crashed": false,
+    "bad_model_after": false
+  },
+  {
+    "scenario": "undefended",
+    "fault": "bad_deploy",
+    "outcome": "missed",
+    "caught_by": "",
+    "seconds_to_handle": null,
+    "crashed": false,
+    "bad_data_accepted": false,
+    "next_day_crashed": false,
+    "bad_model_after": false
+  }
+]

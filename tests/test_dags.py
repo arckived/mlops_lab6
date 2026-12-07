@@ -47,3 +47,10 @@ def test_undefended_pipeline_crashes_on_an_outage(dags):
     run = dags.undefended_dag.test(run_conf={"fault": "source_outage", "data_date": "2011-03-02"})
     assert run.state == "failed"
     assert last_run("undefended")["outcome"] == "pipeline crashed"
+
+
+def test_undefended_pipeline_serves_a_bad_deploy(dags):
+    """Without monitoring, the broken model serves the whole day, even if a retrain replaces it later."""
+    dags.undefended_dag.test(run_conf={"fault": "bad_deploy", "data_date": "2011-03-03"})
+    row = last_run("undefended")
+    assert row["bad_model_in_production"] and row["outcome"] == "missed"

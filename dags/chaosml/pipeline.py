@@ -102,6 +102,7 @@ def monitor(ctx) -> None:
     recent = recent.dropna(subset=D.FEATURES + [D.TARGET]) if not recent.empty else recent
     if champ_v == good_v or recent.empty or not set(D.FEATURES) <= set(recent.columns):
         log(ctx, "monitor", "healthy", f"champion v{champ_v}")
+        log(ctx, "monitor", "serving", champ_v)
         return
     champ_w = M.wape(M.load(name, CHAMPION), recent)
     good_w = M.wape(M.load(name, LAST_GOOD), recent)
@@ -112,6 +113,8 @@ def monitor(ctx) -> None:
     else:
         log(ctx, "monitor", "healthy" if champ_w <= ROLLBACK_RATIO * good_w else "unhealthy_not_handled",
             f"champion v{champ_v} error {champ_w:.0%} vs last good v{good_v} {good_w:.0%}")
+    # The model that serves today's predictions, after any rollback.
+    log(ctx, "monitor", "serving", M.alias_version(name, CHAMPION))
 
 
 # ---------- 3. Wait for and fetch the day's batch ----------
@@ -264,8 +267,11 @@ def audit(ctx) -> dict:
     i = days.index(ctx["data_date"])
     window = D.load()[D.load()["dteday"].isin(days[max(0, i - 6): i + 1])]
     ref_train = D.load()[D.load()["dteday"].isin(days[max(0, i - 6 - TRAIN_DAYS): max(0, i - 6)])]
-    champ_v = M.alias_version(name, CHAMPION)
-    prod_w = M.wape(M.load(name, CHAMPION), window)
+    # Judge the model that actually served this day's predictions (recorded by monitor),
+    # not whatever the champion is at the end of the run.
+    served = ev.loc[ev["kind"] == "serving", "message"]
+    champ_v = served.iloc[-1] if len(served) else M.alias_version(name, CHAMPION)
+    prod_w = M.wape(M.load(name, champ_v), window)
     ref_w = M.wape(M.train(ref_train), window)
     bad = prod_w > 1.5 * ref_w + 0.05
 
