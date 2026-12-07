@@ -154,8 +154,8 @@ on one value, because some real days have a constant column over fewer hours.
 
 ## Run it
 
-You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) with at least **6 GB of memory**
-(Settings, Resources).
+You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) running, with at least **6 GB of memory**
+(Settings, Resources). The whole stack uses about 2 GB once it is up; the extra room is for building the images.
 
 ```bash
 git clone https://github.com/arckived/mlops_lab6.git

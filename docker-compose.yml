@@ -40,6 +40,7 @@ x-airflow: &airflow
 services:
   postgres:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_USER: airflow
       POSTGRES_PASSWORD: airflow
@@ -56,8 +57,14 @@ services:
       context: docker
       dockerfile: mlflow.Dockerfile
     image: chaos-mlflow
+    restart: unless-stopped
+    environment:
+      # Turns off MLflow's background job workers for its GenAI features (online scoring,
+      # trace archival). This project does not use them, and they take over 1.5 GB of memory.
+      MLFLOW_SERVER_ENABLE_JOB_EXECUTION: "false"
+    # One worker is plenty for a single user and keeps memory low (the default of 4 used over 2 GB).
     command: >
-      mlflow server --host 0.0.0.0 --port 5000
+      mlflow server --host 0.0.0.0 --port 5000 --workers 1
       --backend-store-uri sqlite:////mlflow/mlflow.db
       --artifacts-destination /mlflow/artifacts --serve-artifacts
       --allowed-hosts mlflow,mlflow:5000,localhost,localhost:5001,127.0.0.1,127.0.0.1:5001
@@ -79,6 +86,7 @@ services:
   airflow-apiserver:
     <<: *airflow
     command: ["airflow", "api-server"]
+    restart: unless-stopped
     ports:
       - "8080:8080"
     depends_on: &after-init
@@ -93,11 +101,20 @@ services:
   airflow-scheduler:
     <<: *airflow
     command: ["airflow", "scheduler"]
+    restart: unless-stopped
     depends_on: *after-init
 
   airflow-dag-processor:
     <<: *airflow
     command: ["airflow", "dag-processor"]
+    restart: unless-stopped
+    depends_on: *after-init
+
+  # Runs deferrable tasks. This pipeline does not need it, but Airflow reports it in its health check.
+  airflow-triggerer:
+    <<: *airflow
+    command: ["airflow", "triggerer"]
+    restart: unless-stopped
     depends_on: *after-init
 
   dashboard:
@@ -105,6 +122,7 @@ services:
       context: docker
       dockerfile: dashboard.Dockerfile
     image: chaos-dashboard
+    restart: unless-stopped
     command: ["streamlit", "run", "/app/dashboard/app.py", "--server.port", "8501",
               "--server.address", "0.0.0.0", "--server.headless", "true"]
     environment:
