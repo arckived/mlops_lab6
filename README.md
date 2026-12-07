@@ -225,16 +225,6 @@ The fault matrix above comes from:
 python scripts/fault_matrix.py
 ```
 
-## Changes from the original lab
-
-| Original Airflow lab | This project |
-|---|---|
-| One DAG that runs a fixed sequence of ML steps | Two DAGs built from the same code, with and without defences |
-| Clean data, everything succeeds | 9 injected faults, chosen at random or on demand |
-| Basic task dependencies | Sensors, branching, retries with backoff, `all_done` trigger rules, failure handling, backfill |
-| Model saved to a file | MLflow Model Registry with `champion`, `challenger` and `last_good` aliases, gate and rollback |
-| No measurement | A scoreboard of what was caught, how fast, and whether a bad model reached production |
-
 ## Project structure
 
 ```
