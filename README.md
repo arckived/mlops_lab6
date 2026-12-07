@@ -12,6 +12,61 @@ what happens with the defences, and what happens without them.
 Built for the Airflow lab
 ([raminmohammadi/MLOps, Airflow_Labs](https://github.com/raminmohammadi/MLOps/tree/main/Labs/Airflow_Labs)).
 
+## Results
+
+Every fault tested on its own against both pipelines, each in a fresh setup: a clean day, the fault day, then a clean
+day to catch damage that shows up later (`python scripts/fault_matrix.py`).
+
+| | Defended | Undefended |
+|---|---|---|
+| Faults caught | **9 of 9** | 0 of 9 |
+| Runs crashed | **0** | 4 |
+| Broken batches kept in the training data | **0** | 5 |
+| Bad models served to users | **0** | 2 |
+
+| Fault | Pipeline | Result on the fault day | Handled by | Crashed | Bad data kept | Crashed next day | Bad model in production |
+|---|---|---|---|---|---|---|---|
+| Source outage | defended | caught in 14s | Retries with exponential backoff | no | no | no | no |
+| Source outage | undefended | pipeline crashed | - | **yes** | no | no | no |
+| Late data | defended | caught in 21s | Sensor waits for the file | no | no | no | no |
+| Late data | undefended | pipeline crashed | - | **yes** | no | no | no |
+| Missing data | defended | caught in 46s | Sensor timeout, day skipped, champion keeps serving | no | no | no | no |
+| Missing data | undefended | pipeline crashed | - | **yes** | no | no | no |
+| Schema change | defended | caught in 2s | Schema check, batch quarantined | no | no | no | no |
+| Schema change | undefended | pipeline crashed | - | **yes** | **yes** | no | no |
+| Corrupted values | defended | caught in 2s | Range and null checks, batch quarantined | no | no | no | no |
+| Corrupted values | undefended | missed | - | no | **yes** | **yes** | no |
+| Stuck sensor | defended | caught in 2s | Frozen-sensor check, batch quarantined | no | no | no | no |
+| Stuck sensor | undefended | missed | - | no | **yes** | no | no |
+| Timezone bug in labels | defended | caught in 2s | Label sanity check against the champion, batch quarantined | no | no | no | no |
+| Timezone bug in labels | undefended | missed | - | no | **yes** | no | no |
+| Training bug | defended | caught in 9s | Promotion gate rejects the challenger | no | no | no | no |
+| Training bug | undefended | missed | - | no | no | no | **yes** |
+| Bad deployment | defended | caught in 6s | Live monitoring compares with the last good model and rolls back | no | no | no | no |
+| Bad deployment | undefended | missed | - | no | no | no | **yes** |
+
+### The same comparison through the real Airflow scheduler
+A two-week backfill (1 to 14 March 2011) in Docker, with random faults on about half of the days. Both pipelines
+get the same faults on the same days:
+
+| | Defended | Undefended |
+|---|---|---|
+| Faults caught | **6 of 6** (a 7th, a training bug, never ran because that day's batch was quarantined) | 0 of 7 |
+| Runs crashed | **0** | 3 |
+| Broken batches kept | **0** | 2 |
+| Days a bad model served users | **0** | 3 |
+
+![Scoreboard](docs/scoreboard.png)
+
+A defended run where a stuck sensor was caught: `validate` sent the batch to `quarantine_batch`, so training and
+promotion were skipped and the champion kept serving.
+
+![Airflow graph](docs/airflow_graph.png)
+
+The MLflow Model Registry: `champion` serves, `last_good` is the rollback target, `challenger` is the latest candidate.
+
+![MLflow registry](docs/mlflow_registry.png)
+
 ## The pipeline
 
 Every run replays one day of the UCI Bike Sharing data (hourly rentals in Washington DC, 2011 to 2012), as if the
@@ -55,7 +110,8 @@ no rollback.
 
 The `audit` task writes one row per run to the scoreboard:
 
-* **Outcome:** `caught`, `missed`, `pipeline crashed`, `clean run`, `false alarm` or `real data error caught`.
+* **Outcome:** `caught`, `missed`, `pipeline crashed`, `clean run`, `false alarm`, `real data error caught`, or
+  `fault not reached` (for example, a training bug on a day whose batch was quarantined, so no model was trained).
 * **Crashed:** the run never reached an end state (promoted, rejected, quarantined or skipped).
 * **Bad data kept:** a broken batch went into the training data. The damage often shows up days later.
 * **Bad model in production:** the serving model is checked on the **clean truth** of the last 7 days, which the
@@ -150,10 +206,11 @@ pip install "apache-airflow==3.4.0" -r requirements-dev.txt
 pytest -v
 ```
 
-14 tests: every data fault is caught by its check on several real days; no false alarms on a sample of clean days
+15 tests: every data fault is caught by its check on several real days; no false alarms on a sample of clean days
 across both years; the 4 real data errors are flagged; outages, late and missing data behave as described; the
 training bug makes a much worse model; the two DAGs have the expected tasks and settings; and full Airflow runs with
-`dag.test()` quarantine a schema change, roll back a bad deployment, and crash the undefended pipeline on an outage.
+`dag.test()` quarantine a schema change, roll back a bad deployment, crash the undefended pipeline on an outage, and
+show the undefended pipeline serving a bad deployment.
 
 The fault matrix above comes from:
 

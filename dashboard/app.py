@@ -18,7 +18,7 @@ DB = LAKE_DIR / "scoreboard.db"
 
 OUTCOME_COLORS = {
     "caught": "#2a9d8f", "clean run": "#8ab17d", "missed": "#e76f51",
-    "pipeline crashed": "#9d0208", "false alarm": "#e9c46a", "real data error caught": "#264653",
+    "pipeline crashed": "#9d0208", "false alarm": "#e9c46a", "real data error caught": "#264653", "fault not reached": "#adb5bd",
 }
 
 
@@ -59,7 +59,8 @@ tab_score, tab_compare, tab_runs, tab_faults = st.tabs(
 with tab_score:
     for scenario in scenarios:
         r = runs[runs["scenario"] == scenario]
-        faulty = r[r["fault"] != "none"]
+        # A fault that never took effect (for example a training bug on a quarantined day) is not counted.
+        faulty = r[(r["fault"] != "none") & (r["outcome"] != "fault not reached")]
         st.subheader(f"{scenario.capitalize()} pipeline")
         c = st.columns(6)
         c[0].metric("Runs", len(r))

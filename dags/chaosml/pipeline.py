@@ -253,6 +253,9 @@ def audit(ctx) -> dict:
             outcome = "clean run"
     elif caught:
         outcome = "caught"
+    elif fault == "training_bug" and "challenger_trained" not in kinds and not crashed:
+        # The batch was quarantined or skipped first, so no model was trained and the bug never ran.
+        outcome = "fault not reached"
     elif crashed:
         outcome = "pipeline crashed"
     else:
