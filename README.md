@@ -9,8 +9,6 @@ whether it did and whether a bad model ever reached production.
 The same pipeline runs a second time with its **defences switched off**, so every fault can be compared:
 what happens with the defences, and what happens without them.
 
-Built for the Airflow lab
-([raminmohammadi/MLOps, Airflow_Labs](https://github.com/raminmohammadi/MLOps/tree/main/Labs/Airflow_Labs)).
 
 ## Results
 
