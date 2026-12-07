@@ -56,7 +56,14 @@ get the same faults on the same days:
 | Broken batches kept | **0** | 2 |
 | Days a bad model served users | **0** | 3 |
 
+The scoreboard on a MacBook, during the first days of that backfill. On 2 March both pipelines got the same fault:
+the defended one caught it (teal), the undefended one crashed (dark red).
+
 ![Scoreboard](docs/scoreboard.png)
+
+Airflow running the backfill, with every component healthy.
+
+![Airflow home](docs/airflow_home.png)
 
 A defended run where a stuck sensor was caught: `validate` sent the batch to `quarantine_batch`, so training and
 promotion were skipped and the champion kept serving.
