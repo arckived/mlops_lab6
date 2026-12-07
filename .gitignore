@@ -1,0 +1,12 @@
+# Local runs (Docker uses named volumes instead)
+lake/
+mlflow.db
+mlruns/
+mlartifacts/
+
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
